@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture Diagram</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 20px;
+        }
+        .description {
+            color: #7f8c8d;
+            font-size: 12px;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        #diagram {
+            flex: 1;
+            overflow: auto;
+            padding: 10px;
+        }
+        .graph {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+        }
+        .layer {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+            background-color: white;
+        }
+        .layer-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-align: center;
+            color: #2c3e50;
+            font-size: 14px;
+            padding: 3px;
+            background: rgba(44, 62, 80, 0.05);
+            border-radius: 4px;
+        }
+        .layer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .node {
+            padding: 8px 10px;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 120px;
+            font-size: 11px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        .external {
+            background-color: #D2E9F9;
+            border: 1px solid #007BFF;
+        }
+        .ingestion {
+            background-color: #E8F5E9;
+            border: 1px solid #4CAF50;
+        }
+        .knowledge {
+            background-color: #FFF3E0;
+            border: 1px solid #FF9800;
+        }
+        .ai {
+            background-color: #E3F2FD;
+            border: 1px solid #2196F3;
+        }
+        .visualization {
+            background-color: #FCE4EC;
+            border: 1px solid #E91E63;
+        }
+        .management {
+            background-color: #E8EAF6;
+            border: 1px solid #3F51B5;
+            font-size: 10px;
+            padding: 6px 8px;
+        }
+        .ui {
+            background-color: #92C9F8;
+            border: 1px solid #005B9A;
+            max-width: 200px;
+            margin: 10px auto;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 8px;
+        }
+        .arrow {
+            text-align: center;
+            font-size: 16px;
+            margin: 5px 0;
+            color: #7f8c8d;
+        }
+        .node-id {
+            font-size: 9px;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+        .horizontal-connector {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        .connector-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #95a5a6;
+            border-radius: 50%;
+            margin: 0 5px;
+        }
+        .management-connectors {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+        .management-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3F51B5, transparent);
+            margin: 0 5px;
+            position: relative;
+        }
+        .management-line::before {
+            content: '⚙️';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 2px;
+            font-size: 10px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 15px;
+            color: #7f8c8d;
+            font-size: 11px;
+        }
+        .compact .layer-content {
+            gap: 5px;
+        }
+        .compact .node {
+            padding: 5px 8px;
+            min-width: 100px;
+            font-size: 10px;
+        }
+        @media (max-width: 768px) {
+            .layer-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            .node {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>System Architecture Diagram</h1>
+            <p class="description">Complete system architecture from data ingestion to visualization</p>
+        </header>
+
+        <div class="controls">
+            <button id="download-pdf">Download PDF</button>
+            <button id="toggle-compact">Compact View</button>
+        </div>
+
+        <div id="diagram">
+            <div class="graph">
+                <!-- External Data Sources -->
+                <div class="layer">
+                    <div class="layer-title">External Data Sources</div>
+                    <div class="layer-content">
+                        <div class="node external">Academic APIs</div>
+                        <div class="node external">Web Data Sources</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">▼</div>
+                
+                <!-- Data Ingestion Layer -->
+                <div class="layer">
+                    <div class="layer-title">Data Ingestion Layer</div>
+                    <div class="layer-content">
+                        <div class="node ingestion">API Clients<br/><span class="node-id">(CrossRef, Semantic Scholar, arXiv)</span></div>
+                        <div class="node ingestion">Web Crawlers<br/><span class="node-id">(Scrapy, BeautifulSoup)</span></div>
+                        <div class="node ingestion">Document Parsing<br/><span class="node-id">(GROBID, pdfplumber, OCR)</span></div>
+                    </div>
+                </div>
+                
+                <div class="arrow">▼</div>
+                
+                <!-- Knowledge Representation Layer -->
+                <div class="layer">
+                    <div class="layer-title">Knowledge Representation Layer</div>
+                    <div class="layer-content">
+                        <div class="node knowledge">Knowledge Graph DB<br/><span class="node-id">(Neo4j)</span></div>
+                        <div class="node knowledge">Graph Construction<br/><span class="node-id">(Triplet Extraction)</span></div>
+                    </div>
+                </div>
+                
+                <div class="arrow">▼</div>
+                
+                <!-- AI-Powered Processing & Analysis Layer -->
+                <div class="layer">
+                    <div class="layer-title">AI-Powered Processing & Analysis Layer</div>
+                    <div class="layer-content">
+                        <div class="node ai">Semantic Search<br/><span class="node-id">(Sentence Transformers, FAISS)</span></div>
+                        <div class="node ai">Deep Summarization<br/><span class="node-id">(BART, Llama 2, Mistral)</span></div>
+                        <div class="node ai">Entity & Relation Extraction<br/><span class="node-id">(spaCy, Geocoding)</span></div>
+                    </div>
+                </div>
+                
+                <div class="arrow">▼</div>
+                
+                <!-- Visualization & Dissemination Layer -->
+                <div class="layer">
+                    <div class="layer-title">Visualization & Dissemination Layer</div>
+                    <div class="layer-content">
+                        <div class="node visualization">Geospatial Mapping<br/><span class="node-id">(PostGIS, QGIS, Folium)</span></div>
+                        <div class="node visualization">Infographics & Dashboards<br/><span class="node-id">(Plotly Dash, Superset)</span></div>
+                        <div class="node visualization">Network Visualization<br/><span class="node-id">(Gephi, VOSviewer)</span></div>
+                    </div>
+                </div>
+                
+                <div class="arrow">▼</div>
+                
+                <!-- User Interface -->
+                <div class="layer">
+                    <div class="layer-content">
+                        <div class="node ui">User Interface</div>
+                    </div>
+                </div>
+                
+                <!-- System Management -->
+                <div class="management-connectors">
+                    <div class="management-line"></div>
+                    <div class="management-line"></div>
+                    <div class="management-line"></div>
+                </div>
+                
+                <div class="layer">
+                    <div class="layer-title">System Management</div>
+                    <div class="layer-content">
+                        <div class="node management">Workflow Orchestration<br/><span class="node-id">(Prefect, Apache Airflow, Windmill)</span></div>
+                        <div class="node management">Containerization<br/><span class="node-id">(Docker, Kubernetes)</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>System Architecture Diagram | Generated on <span id="current-date"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Set current date
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+        });
+        
+        // PDF download functionality
+        document.getElementById('download-pdf').addEventListener('click', function() {
+            const element = document.getElementById('diagram');
+            const options = {
+                margin: 5,
+                filename: 'system-architecture.pdf',
+                image: { type: 'jpeg', quality: 0.92 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().set(options).from(element).save();
+        });
+        
+        // Compact view toggle
+        document.getElementById('toggle-compact').addEventListener('click', function() {
+            document.getElementById('diagram').classList.toggle('compact');
+            this.textContent = document.getElementById('diagram').classList.contains('compact') ? 
+                              'Expanded View' : 'Compact View';
+        });
+    </script>
+</body>
+</html>
